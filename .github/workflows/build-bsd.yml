@@ -14,6 +14,9 @@ env:
   MELONDS_GIT_HASH: ${{ github.sha }}
   MELONDS_BUILD_PROVIDER: GitHub Actions
 
+permissions:
+  contents: read
+
 jobs:
   build:
     strategy:
@@ -24,6 +27,7 @@ jobs:
         arch: [x86_64] #, aarch64]
         include:
           - os: freebsd
+            vm_sha: "ce0e1b31d546d0c27ad43c9ec18f10bca2487915"
             os_name: FreeBSD
             # CMake's autorcc for Qt tries to lock files, so we need to
             # start lockd for NFS, otherwise the build will fail.
@@ -34,6 +38,7 @@ jobs:
               faad2
 
           - os: netbsd
+            vm_sha: "5957cf330aef2e6ddc63c604364c99ce2e02b91d"
             os_name: NetBSD
             # The NetBSD VM image does not come with X sets by default,
             # so download and unpack the sets we need manually.
@@ -53,6 +58,7 @@ jobs:
               libarchive zstd enet faad2
 
           - os: openbsd
+            vm_sha: "f1ca8bc8ecc5b6ef7218e5b914836e067e1546d3"
             os_name: OpenBSD
             install_deps: >
               pkg_add -v cmake kf6-extra-cmake-modules pkgconf ninja
@@ -67,13 +73,13 @@ jobs:
         shell: ${{ matrix.os }} {0}
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       name: Check out sources
 
     - name: Start ${{ matrix.os_name }} VM
-      uses: jenseng/dynamic-uses@v1
+      uses: jenseng/dynamic-uses@8bc24f0360175e710da532c4d19eafdbed489a06 # v1
       with:
-        uses: vmactions/${{ matrix.os }}-vm@v1
+        uses: vmactions/${{ matrix.os }}-vm@${{ matrix.vm_sha }}
         # As we are using multiple steps, we need to use NFS to sync the
         # workspace between host and VM, as with the default, rsync, the
         # workspace is only synced before and after the setup VM step.
@@ -101,7 +107,7 @@ jobs:
         cmake --build build
 
     - name: Upload binary
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
       with:
         name: melonDS-${{ matrix.os }}-${{ matrix.arch }}
         path: build/melonDS

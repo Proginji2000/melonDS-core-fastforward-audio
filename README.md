@@ -1,4 +1,8 @@
-# melonDS Android
+# melonDS core — fast-forward audio
+
+This fork supplies the native core for [the Android frontend](https://github.com/Proginji2000/melonDS-android-fastforward-audio). Development branch `thor-fastforward-audio-core`. For a reproducible build, use the exact `melonDS-android-lib` submodule revision recorded by the frontend.
+
+## Upstream overview
 
 Android port of the DS emulator, melonDS.
 

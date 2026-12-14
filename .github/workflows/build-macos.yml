@@ -15,6 +15,9 @@ env:
   MELONDS_BUILD_PROVIDER: GitHub Actions
 #  MELONDS_VERSION_SUFFIX: " RC"
 
+permissions:
+  contents: read
+
 jobs:
   build-macos:
     strategy:
@@ -29,24 +32,24 @@ jobs:
 
     steps:
       - name: Check out sources
-        uses: actions/checkout@v3
+        uses: actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26 # v3
       - name: Install dependencies for package building
         run: |
           brew install autoconf automake autoconf-archive libtool python-setuptools
       - name: Set up CMake
-        uses: lukka/get-cmake@latest
+        uses: lukka/get-cmake@a1a8216777d3cbbf5602c73b9ddd3e98257ecdc4 # latest
       - name: Restore vcpkg cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ${{ github.workspace }}/vcpkg_cache
           key: vcpkg-${{ matrix.arch }}-osx-${{ hashFiles('vcpkg.json') }}
           restore-keys: vcpkg-${{ matrix.arch }}-osx-
       - name: Set up vcpkg
-        uses: lukka/run-vcpkg@v11
+        uses: lukka/run-vcpkg@c44e6faf1a63061f4191a7cca2814d3873963165 # v11
         with:
           vcpkgJsonGlob: vcpkg.json
       - name: Build
-        uses: lukka/run-cmake@v10
+        uses: lukka/run-cmake@76658db15ceac8e3f1de7c7f700a7d824914048a # v10
         with:
           configurePreset: release-mac-${{ matrix.arch }}
           buildPreset: release-mac-${{ matrix.arch }}
@@ -57,13 +60,13 @@ jobs:
           cd build/release-mac-${{ matrix.arch }}
           zip -r -y ../../macOS-${{ matrix.arch }}.zip melonDS.app
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: macOS-${{ matrix.arch }}
           path: macOS-${{ matrix.arch }}.zip
           retention-days: 1
       - name: Save vcpkg cache
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ${{ github.workspace }}/vcpkg_cache
           key: vcpkg-${{ matrix.arch }}-osx-${{ hashFiles('vcpkg.json') }}
@@ -75,12 +78,12 @@ jobs:
     continue-on-error: true
     steps:
       - name: Download x86_64
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: macOS-x86_64
           path: x86_64
       - name: Download arm64
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: macOS-arm64
           path: arm64
@@ -95,12 +98,12 @@ jobs:
           codesign -s - --deep melonDS.app
           zip -r -y macOS-universal.zip melonDS.app
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: macOS-universal
           path: macOS-universal.zip
 #     - name: Clean up architecture-specific artifacts
-#       uses: geekyeggo/delete-artifact@v4
+#       uses: geekyeggo/delete-artifact@65041433121f7239077fa20be14c0690f70569de # v4
 #       with:
 #         failOnError: false
 #         name: |
